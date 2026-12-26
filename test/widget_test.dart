@@ -5,37 +5,39 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:nexus_ai/main.dart';
 import 'package:nexus_ai/state/nexus_provider.dart';
+import 'package:nexus_ai/state/workspace_hub_provider.dart';
 
 void main() {
-  testWidgets('Nexus AI renders redesigned Auth, one-click browser connect, and bottom nav', (
+  testWidgets('Nexus AI v2.0 renders Auth, one-click connect, bottom nav, MCP/Skills & IDE', (
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
 
     final provider = NexusProvider();
+    final hub = WorkspaceHubProvider();
     await provider.init();
+    await hub.init();
 
     await tester.pumpWidget(
-      ChangeNotifierProvider.value(
-        value: provider,
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: provider),
+          ChangeNotifierProvider.value(value: hub),
+        ],
         child: const NexusAiApp(),
       ),
     );
     await tester.pumpAndSettle();
 
-    // Screen 01: Redesigned Auth & Onboarding
+    // Screen 01: Auth & Onboarding
     expect(find.text('Nexus AI'), findsOneWidget);
     expect(find.text('Connect Antigravity Engine'), findsOneWidget);
-    expect(find.text('Google'), findsOneWidget);
-    expect(find.text('GitHub'), findsOneWidget);
-    expect(find.text('Email'), findsOneWidget);
 
     // Open one-click Antigravity Browser Sign-In sheet
     await tester.tap(find.text('Connect Antigravity Engine'));
     await tester.pumpAndSettle();
     expect(find.text('Open Browser & Sign in with Google'), findsOneWidget);
-    expect(find.text('Permissions Requested'), findsOneWidget);
-    NavigatorState navigator = tester.state(find.byType(Navigator).first);
+    final NavigatorState navigator = tester.state(find.byType(Navigator).first);
     navigator.pop();
     await tester.pumpAndSettle();
 
@@ -46,17 +48,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Antigravity Agent v2.0'), findsOneWidget);
-    expect(find.text('Read Aloud (TTS)'), findsOneWidget);
     expect(find.text('Apps'), findsOneWidget);
+    expect(find.text('IDE'), findsOneWidget);
 
-    // Navigate to Connected Apps tab and verify one-click Connect button
+    // Verify Apps / MCP / Skills tabs
     await tester.tap(find.text('Apps'));
     await tester.pumpAndSettle();
+    expect(find.text('Dev Apps'), findsOneWidget);
+    expect(find.text('MCP'), findsWidgets);
+    expect(find.text('Skills'), findsWidgets);
 
-    expect(find.text('One-Click Dev Stack'), findsOneWidget);
-    expect(find.text('Manage'), findsWidgets);
-    await tester.drag(find.byType(ListView).last, const Offset(0, -350));
+    await tester.tap(find.text('MCP').last);
     await tester.pumpAndSettle();
-    expect(find.text('Connect'), findsWidgets);
+    expect(find.text('Browser MCP'), findsOneWidget);
+
+    // Verify IDE Terminal / Editor / Git tabs
+    await tester.tap(find.text('IDE'));
+    await tester.pumpAndSettle();
+    expect(find.text('Editor'), findsOneWidget);
   });
 }

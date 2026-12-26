@@ -1,19 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../screens/agents_screen.dart';
+import '../screens/browser_screen.dart';
+import '../screens/checkpoints_screen.dart';
+import '../screens/jarvis_screen.dart';
+import '../screens/notes_screen.dart';
+import '../screens/private_space_screen.dart';
+import '../screens/teams_screen.dart';
 import '../state/nexus_provider.dart';
 import '../theme/app_theme.dart';
-import 'custom_connector_sheet.dart';
 import 'nexus_logo.dart';
 
-/// Screen 03: Navigation Side Drawer matching the Nexus AI design sheet.
+/// Screen 03: Upgraded Navigation Side Drawer with all AntiGem v2.0 tools.
 class NexusNavDrawer extends StatefulWidget {
-  const NexusNavDrawer({
-    super.key,
-    required this.onNavigate,
-  });
+  const NexusNavDrawer({super.key, required this.onNavigate});
 
-  /// 0: Chat, 1: Terminal, 2: Connectors, 3: Memories & Voice, 4: Settings
   final ValueChanged<int> onNavigate;
 
   @override
@@ -30,18 +32,21 @@ class _NexusNavDrawerState extends State<NexusNavDrawer> {
     super.dispose();
   }
 
+  void _pushScreen(BuildContext context, Widget screen) {
+    Navigator.of(context).pop();
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<NexusProvider>();
     final query = _searchCtrl.text.trim().toLowerCase();
     final filteredConvs = provider.conversations
-        .where(
-          (c) => query.isEmpty || c.title.toLowerCase().contains(query),
-        )
+        .where((c) => query.isEmpty || c.title.toLowerCase().contains(query))
         .toList();
 
     return Drawer(
-      width: MediaQuery.of(context).size.width.clamp(280.0, 326.0),
+      width: MediaQuery.of(context).size.width.clamp(284.0, 326.0),
       backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       shape: const RoundedRectangleBorder(
@@ -50,32 +55,29 @@ class _NexusNavDrawerState extends State<NexusNavDrawer> {
       child: SafeArea(
         child: Column(
           children: [
-            // Brand Header
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 16, 14),
+              padding: const EdgeInsets.fromLTRB(20, 14, 14, 12),
               child: Row(
                 children: [
-                  const NexusLogo(size: 38, withContainer: false),
+                  const NexusLogo(size: 36, withContainer: false),
                   const SizedBox(width: 10),
                   const Text(
                     'Nexus AI',
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: 21,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.4,
-                      color: AppColors.textPrimary,
                     ),
                   ),
                   const Spacer(),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: AppColors.textSecondary),
+                    icon: const Icon(Icons.close_rounded),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
               ),
             ),
 
-            // Prominent Gradient "+ New Chat" Button
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18),
               child: DecoratedBox(
@@ -96,7 +98,7 @@ class _NexusNavDrawerState extends State<NexusNavDrawer> {
                       }
                     },
                     child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 13),
+                      padding: EdgeInsets.symmetric(vertical: 12),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -117,32 +119,21 @@ class _NexusNavDrawerState extends State<NexusNavDrawer> {
                 ),
               ),
             ),
+            const SizedBox(height: 12),
 
-            const SizedBox(height: 14),
-
-            // Search Bar
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18),
               child: TextField(
                 controller: _searchCtrl,
                 onChanged: (_) => setState(() {}),
-                style: const TextStyle(fontSize: 13.5),
+                style: const TextStyle(fontSize: 13),
                 decoration: InputDecoration(
-                  hintText: 'Search conversations...',
-                  prefixIcon: const Icon(Icons.search_rounded, size: 19),
-                  suffixIcon: _searchCtrl.text.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear_rounded, size: 17),
-                          onPressed: () {
-                            _searchCtrl.clear();
-                            setState(() {});
-                          },
-                        )
-                      : null,
+                  hintText: 'Search chats...',
+                  prefixIcon: const Icon(Icons.search_rounded, size: 18),
                   filled: true,
                   fillColor: AppColors.background,
                   isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 11),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: const BorderSide(color: AppColors.borderSoft),
@@ -154,10 +145,8 @@ class _NexusNavDrawerState extends State<NexusNavDrawer> {
                 ),
               ),
             ),
+            const SizedBox(height: 8),
 
-            const SizedBox(height: 10),
-
-            // Menu & Recent Conversations
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -170,109 +159,74 @@ class _NexusNavDrawerState extends State<NexusNavDrawer> {
                           ? Icons.keyboard_arrow_up_rounded
                           : Icons.keyboard_arrow_down_rounded,
                       size: 18,
-                      color: AppColors.textSecondary,
                     ),
                     onTap: () => setState(() => _showRecents = !_showRecents),
                   ),
                   if (_showRecents)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 16, right: 6, bottom: 6),
-                      child: Column(
-                        children: filteredConvs.isEmpty
-                            ? [
-                                const Padding(
-                                  padding: EdgeInsets.all(10),
-                                  child: Text(
-                                    'No matching conversations',
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      color: AppColors.textMuted,
-                                    ),
-                                  ),
-                                ),
-                              ]
-                            : filteredConvs.take(5).map((conv) {
-                                final active =
-                                    conv.id == provider.activeConversationId &&
-                                        provider.selectedNavIndex == 0;
-                                return Container(
-                                  margin: const EdgeInsets.only(bottom: 4),
-                                  decoration: BoxDecoration(
-                                    color: active
-                                        ? AppColors.surfaceIndigoTint
-                                        : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Material(
-                                    color: Colors.transparent,
-                                    borderRadius: BorderRadius.circular(12),
-                                    clipBehavior: Clip.antiAlias,
-                                    child: ListTile(
-                                      dense: true,
-                                      visualDensity: VisualDensity.compact,
-                                      contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                      ),
-                                      title: Text(
-                                        conv.title,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: active
-                                              ? FontWeight.w700
-                                              : FontWeight.w500,
-                                          color: active
-                                              ? AppColors.primary
-                                              : AppColors.textSecondary,
-                                        ),
-                                      ),
-                                      trailing: filteredConvs.length > 1
-                                          ? IconButton(
-                                              icon: const Icon(
-                                                Icons.delete_outline_rounded,
-                                                size: 16,
-                                                color: AppColors.textMuted,
-                                              ),
-                                              onPressed: () =>
-                                                  provider.deleteConversation(conv.id),
-                                            )
-                                          : null,
-                                      onTap: () async {
-                                        await provider.selectConversation(conv.id);
-                                        if (context.mounted) {
-                                          Navigator.of(context).pop();
-                                          widget.onNavigate(0);
-                                        }
-                                      },
-                                    ),
-                                  ),
-                                );
-                              }).toList(),
-                      ),
-                    ),
+                    ...filteredConvs.take(4).map((conv) {
+                      final active = conv.id == provider.activeConversationId &&
+                          provider.selectedNavIndex == 0;
+                      return Padding(
+                        padding: const EdgeInsets.only(left: 14, right: 6, bottom: 2),
+                        child: Material(
+                          color: active
+                              ? AppColors.surfaceIndigoTint
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(12),
+                          clipBehavior: Clip.antiAlias,
+                          child: ListTile(
+                            dense: true,
+                            visualDensity: VisualDensity.compact,
+                            title: Text(
+                              conv.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12.8,
+                                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                                color: active
+                                    ? AppColors.primary
+                                    : AppColors.textSecondary,
+                              ),
+                            ),
+                            onTap: () async {
+                              await provider.selectConversation(conv.id);
+                              if (context.mounted) {
+                                Navigator.of(context).pop();
+                                widget.onNavigate(0);
+                              }
+                            },
+                          ),
+                        ),
+                      );
+                    }),
                   const Divider(height: 16),
+                  const _SectionHeader('WORKSPACE'),
                   _DrawerNavTile(
-                    icon: Icons.psychology_outlined,
-                    label: 'Memories & Context',
-                    selected: provider.selectedNavIndex == 3,
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      widget.onNavigate(3);
-                    },
+                    icon: Icons.smart_toy_outlined,
+                    label: '5 Agents & Accounts',
+                    onTap: () => _pushScreen(context, const AgentsScreen()),
                   ),
                   _DrawerNavTile(
-                    icon: Icons.extension_outlined,
-                    label: 'Plugins & Connectors',
-                    selected: provider.selectedNavIndex == 2,
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      widget.onNavigate(2);
-                    },
+                    icon: Icons.groups_outlined,
+                    label: 'AI Teams',
+                    onTap: () => _pushScreen(context, const TeamsScreen()),
                   ),
+                  _DrawerNavTile(
+                    icon: Icons.mic_none_rounded,
+                    label: 'Jarvis Voice',
+                    onTap: () => _pushScreen(context, const JarvisScreen()),
+                  ),
+                  _DrawerNavTile(
+                    icon: Icons.language_rounded,
+                    label: 'Built-in Browser',
+                    onTap: () => _pushScreen(context, const BrowserScreen()),
+                  ),
+                  const Divider(height: 16),
+                  const _SectionHeader('BUILD & TOOLS'),
                   _DrawerNavTile(
                     icon: Icons.terminal_rounded,
-                    label: 'Code Terminal',
+                    label: 'IDE, Terminal & Git',
                     selected: provider.selectedNavIndex == 1,
                     onTap: () {
                       Navigator.of(context).pop();
@@ -280,24 +234,34 @@ class _NexusNavDrawerState extends State<NexusNavDrawer> {
                     },
                   ),
                   _DrawerNavTile(
-                    icon: Icons.link_rounded,
-                    label: 'Custom Connectors',
+                    icon: Icons.history_rounded,
+                    label: 'Project Checkpoints',
+                    onTap: () => _pushScreen(context, const CheckpointsScreen()),
+                  ),
+                  _DrawerNavTile(
+                    icon: Icons.extension_outlined,
+                    label: 'Apps, MCP & Skills',
+                    selected: provider.selectedNavIndex == 2,
                     onTap: () {
                       Navigator.of(context).pop();
                       widget.onNavigate(2);
-                      Future<void>.delayed(
-                        const Duration(milliseconds: 180),
-                        () {
-                          if (context.mounted) {
-                            showCustomConnectorSheet(context);
-                          }
-                        },
-                      );
                     },
                   ),
                   _DrawerNavTile(
-                    icon: Icons.graphic_eq_rounded,
-                    label: 'Voice & Speech Settings',
+                    icon: Icons.note_alt_outlined,
+                    label: 'Notes & To-Dos',
+                    onTap: () => _pushScreen(context, const NotesScreen()),
+                  ),
+                  _DrawerNavTile(
+                    icon: Icons.lock_outline_rounded,
+                    label: 'Private Space Vault',
+                    onTap: () => _pushScreen(context, const PrivateSpaceScreen()),
+                  ),
+                  const Divider(height: 16),
+                  _DrawerNavTile(
+                    icon: Icons.psychology_outlined,
+                    label: 'Memory & Voice',
+                    selected: provider.selectedNavIndex == 3,
                     onTap: () {
                       Navigator.of(context).pop();
                       widget.onNavigate(3);
@@ -305,7 +269,7 @@ class _NexusNavDrawerState extends State<NexusNavDrawer> {
                   ),
                   _DrawerNavTile(
                     icon: Icons.settings_outlined,
-                    label: 'Account & Settings',
+                    label: 'Settings & Remote',
                     selected: provider.selectedNavIndex == 4,
                     onTap: () {
                       Navigator.of(context).pop();
@@ -316,9 +280,8 @@ class _NexusNavDrawerState extends State<NexusNavDrawer> {
               ),
             ),
 
-            // Footer: Sync: Antigravity Hub (Connected)
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
               decoration: const BoxDecoration(
                 color: AppColors.background,
                 border: Border(top: BorderSide(color: AppColors.borderSoft)),
@@ -326,17 +289,17 @@ class _NexusNavDrawerState extends State<NexusNavDrawer> {
               child: Row(
                 children: [
                   CircleAvatar(
-                    radius: 20,
+                    radius: 19,
                     backgroundColor: AppColors.surfaceIndigoTint,
                     child: Text(
                       provider.user?.initials ?? 'N',
                       style: const TextStyle(
                         color: AppColors.primary,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 11),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -345,9 +308,8 @@ class _NexusNavDrawerState extends State<NexusNavDrawer> {
                         const Text(
                           'Sync: Antigravity Hub',
                           style: TextStyle(
-                            fontSize: 13.5,
+                            fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
                           ),
                         ),
                         Row(
@@ -366,9 +328,9 @@ class _NexusNavDrawerState extends State<NexusNavDrawer> {
                             Text(
                               provider.antigravityConfig.isConnected
                                   ? 'Connected'
-                                  : 'Offline',
+                                  : 'Tap Settings to link',
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
                                 color: provider.antigravityConfig.isConnected
                                     ? AppColors.success
@@ -384,6 +346,28 @@ class _NexusNavDrawerState extends State<NexusNavDrawer> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 4),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.7,
+          color: AppColors.textMuted,
         ),
       ),
     );
@@ -408,7 +392,7 @@ class _DrawerNavTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 2),
+      margin: const EdgeInsets.symmetric(vertical: 1.5),
       decoration: BoxDecoration(
         color: selected ? AppColors.surfaceIndigoTint : Colors.transparent,
         borderRadius: BorderRadius.circular(14),
@@ -419,16 +403,17 @@ class _DrawerNavTile extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: ListTile(
           dense: true,
+          visualDensity: VisualDensity.compact,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           leading: Icon(
             icon,
-            size: 21,
+            size: 20,
             color: selected ? AppColors.primary : AppColors.textSecondary,
           ),
           title: Text(
             label,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 13.5,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
               color: selected ? AppColors.primary : AppColors.textPrimary,
             ),

@@ -75,8 +75,8 @@ jobs:
             TAG="${GITHUB_REF#refs/tags/}"
             NAME="Nexus AI ${TAG}"
           else
-            TAG="v1.1.0"
-            NAME="Nexus AI v1.1.0 (One-Click Connect & UI Redesign)"
+            TAG="v2.0.0"
+            NAME="Nexus AI v2.0.0 (AntiGem Features + Light Design)"
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "name=${NAME}" >> "$GITHUB_OUTPUT"

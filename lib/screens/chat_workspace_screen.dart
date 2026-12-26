@@ -4,12 +4,20 @@ import 'package:provider/provider.dart';
 
 import '../models/app_models.dart';
 import '../state/nexus_provider.dart';
+import '../state/workspace_hub_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/connect_engine_sheet.dart';
 import '../widgets/formatted_text.dart';
 import '../widgets/nexus_logo.dart';
 import '../widgets/tts_player_bar.dart';
 import '../widgets/voice_waveform.dart';
+import 'agents_screen.dart';
+import 'browser_screen.dart';
+import 'checkpoints_screen.dart';
+import 'jarvis_screen.dart';
+import 'notes_screen.dart';
+import 'private_space_screen.dart';
+import 'teams_screen.dart';
 
 /// Screen 02: Upgraded Main AI Chat & Agent Workspace.
 class ChatWorkspaceScreen extends StatefulWidget {
@@ -54,11 +62,77 @@ class _ChatWorkspaceScreenState extends State<ChatWorkspaceScreen> {
 
   Future<void> _send([String? overrideText]) async {
     final provider = context.read<NexusProvider>();
-    final text = overrideText ?? _inputCtrl.text;
-    if (text.trim().isEmpty && provider.pendingAttachments.isEmpty) return;
+    final hub = context.read<WorkspaceHubProvider>();
+    final raw = (overrideText ?? _inputCtrl.text).trim();
+    if (raw.isEmpty && provider.pendingAttachments.isEmpty) return;
+
+    // Intercept AntiGem slash commands
+    if (raw.startsWith('/')) {
+      if (overrideText == null) _inputCtrl.clear();
+      setState(() => _showAttachMenu = false);
+      final cmd = raw.split(' ').first.toLowerCase();
+      switch (cmd) {
+        case '/browser':
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const BrowserScreen()),
+          );
+          return;
+        case '/jarvis':
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const JarvisScreen()),
+          );
+          return;
+        case '/team':
+        case '/teams':
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const TeamsScreen()),
+          );
+          return;
+        case '/notes':
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const NotesScreen()),
+          );
+          return;
+        case '/vault':
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const PrivateSpaceScreen()),
+          );
+          return;
+        case '/checkpoint':
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const CheckpointsScreen()),
+          );
+          return;
+        case '/agents':
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const AgentsScreen()),
+          );
+          return;
+        case '/terminal':
+          widget.onOpenTerminal();
+          return;
+        case '/plan':
+          hub.togglePlanMode();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(hub.planMode ? 'Plan Mode enabled' : 'Plan Mode off'),
+            ),
+          );
+          return;
+      }
+    }
+
     if (overrideText == null) _inputCtrl.clear();
     setState(() => _showAttachMenu = false);
-    await provider.sendMessage(text);
+
+    // Automatically save a hidden Project Checkpoint before every agent message
+    await hub.createCheckpoint(
+      label: raw.length > 36 ? '${raw.substring(0, 36)}...' : raw,
+      isAuto: true,
+    );
+
+    final effective = hub.planMode ? '[PLAN MODE] $raw' : raw;
+    await provider.sendMessage(effective);
     _scrollToBottom();
   }
 
@@ -352,27 +426,85 @@ class _ChatWorkspaceScreenState extends State<ChatWorkspaceScreen> {
                         scrollDirection: Axis.horizontal,
                         children: [
                           _QuickPromptChip(
-                            icon: Icons.rocket_launch_rounded,
-                            label: 'Check Build APK',
-                            onTap: () => _send('Check my Android APK build status'),
+                            icon: Icons.mic_rounded,
+                            label: 'Jarvis',
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const JarvisScreen(),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _QuickPromptChip(
+                            icon: Icons.language_rounded,
+                            label: 'Browser',
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const BrowserScreen(),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _QuickPromptChip(
+                            icon: Icons.groups_rounded,
+                            label: 'Teams',
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const TeamsScreen(),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _QuickPromptChip(
+                            icon: Icons.smart_toy_rounded,
+                            label: '5 Agents',
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const AgentsScreen(),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _QuickPromptChip(
+                            icon: Icons.rule_folder_rounded,
+                            label: 'Plan Mode',
+                            onTap: () => _send('/plan'),
+                          ),
+                          const SizedBox(width: 8),
+                          _QuickPromptChip(
+                            icon: Icons.note_alt_rounded,
+                            label: 'Notes',
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const NotesScreen(),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _QuickPromptChip(
+                            icon: Icons.history_rounded,
+                            label: 'Checkpoints',
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const CheckpointsScreen(),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _QuickPromptChip(
+                            icon: Icons.lock_rounded,
+                            label: 'Vault',
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const PrivateSpaceScreen(),
+                              ),
+                            ),
                           ),
                           const SizedBox(width: 8),
                           _QuickPromptChip(
                             icon: Icons.volume_up_rounded,
-                            label: 'Speak in Hindi',
+                            label: 'Hindi TTS',
                             onTap: () => _send('Mujhe Hindi me apna intro batao'),
-                          ),
-                          const SizedBox(width: 8),
-                          _QuickPromptChip(
-                            icon: Icons.hub_rounded,
-                            label: 'Connect Apps',
-                            onTap: widget.onOpenConnectors,
-                          ),
-                          const SizedBox(width: 8),
-                          _QuickPromptChip(
-                            icon: Icons.terminal_rounded,
-                            label: 'Open Terminal',
-                            onTap: widget.onOpenTerminal,
                           ),
                         ],
                       ),

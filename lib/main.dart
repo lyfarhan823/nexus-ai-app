@@ -8,6 +8,7 @@ import 'screens/connectors_screen.dart';
 import 'screens/memories_voice_screen.dart';
 import 'screens/terminal_screen.dart';
 import 'state/nexus_provider.dart';
+import 'state/workspace_hub_provider.dart';
 import 'theme/app_theme.dart';
 import 'widgets/nav_drawer.dart';
 import 'widgets/nexus_logo.dart';
@@ -15,8 +16,11 @@ import 'widgets/nexus_logo.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => NexusProvider()..init(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => NexusProvider()..init()),
+        ChangeNotifierProvider(create: (_) => WorkspaceHubProvider()..init()),
+      ],
       child: const NexusAiApp(),
     ),
   );
@@ -43,8 +47,9 @@ class _RootGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<NexusProvider>();
+    final hub = context.watch<WorkspaceHubProvider>();
 
-    if (!provider.isReady) {
+    if (!provider.isReady || !hub.isReady) {
       return const Scaffold(
         backgroundColor: AppColors.background,
         body: Center(
@@ -151,7 +156,7 @@ class _LightBottomNav extends StatelessWidget {
     (
       icon: Icons.terminal_rounded,
       activeIcon: Icons.terminal_rounded,
-      label: 'Terminal',
+      label: 'IDE',
     ),
     (
       icon: Icons.hub_outlined,

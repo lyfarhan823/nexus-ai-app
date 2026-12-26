@@ -478,6 +478,34 @@ class NexusProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void updateWorkspaceFileContent(String path, String nextContent) {
+    _workspaceFiles = _workspaceFiles
+        .map(
+          (f) => f.path == path
+              ? VirtualFile(
+                  path: f.path,
+                  name: f.name,
+                  isDirectory: f.isDirectory,
+                  depth: f.depth,
+                  content: nextContent,
+                )
+              : f,
+        )
+        .toList();
+    _selectedFile = _workspaceFiles.firstWhere(
+      (f) => f.path == path,
+      orElse: () => _selectedFile!,
+    );
+    _terminalLogs.add(
+      TerminalEntry(
+        text: '✓ Saved changes to $path',
+        type: TerminalLineType.success,
+        timestamp: DateTime.now(),
+      ),
+    );
+    notifyListeners();
+  }
+
   // ---- Connectors ----
   Future<void> toggleConnector(String id) async {
     _connectors = _connectors
