@@ -203,44 +203,104 @@ class _TerminalScreenState extends State<TerminalScreen> {
   Widget _buildTerminalTab(NexusProvider provider) {
     return Column(
       children: [
-        // Light-themed monospace console card
+        // Light-themed monospace console card with crisp window header
         Expanded(
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 16),
-            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(AppRadii.card),
               border: Border.all(color: AppColors.borderSoft),
               boxShadow: AppShadows.card,
             ),
-            child: ListView.builder(
-              controller: _logScrollCtrl,
-              itemCount: provider.terminalLogs.length,
-              itemBuilder: (context, index) {
-                final entry = provider.terminalLogs[index];
-                final color = switch (entry.type) {
-                  TerminalLineType.command => AppColors.primary,
-                  TerminalLineType.success => AppColors.success,
-                  TerminalLineType.warning => AppColors.warning,
-                  TerminalLineType.error => AppColors.error,
-                  TerminalLineType.info => AppColors.textSecondary,
-                  TerminalLineType.output => AppColors.textPrimary,
-                };
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: SelectableText(
-                    entry.text,
-                    style: AppTheme.mono(
-                      fontSize: 12.5,
-                      color: color,
-                      fontWeight: entry.type == TerminalLineType.command
-                          ? FontWeight.w600
-                          : FontWeight.w400,
+            child: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 11,
+                  ),
+                  decoration: const BoxDecoration(
+                    color: AppColors.background,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(AppRadii.card),
+                    ),
+                    border: Border(
+                      bottom: BorderSide(color: AppColors.borderSoft),
                     ),
                   ),
-                );
-              },
+                  child: Row(
+                    children: [
+                      const _WindowDot(Color(0xFFFCA5A5)),
+                      const SizedBox(width: 6),
+                      const _WindowDot(Color(0xFFFCD34D)),
+                      const SizedBox(width: 6),
+                      const _WindowDot(Color(0xFF6EE7B7)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          provider.currentWorkingDir,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTheme.mono(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceIndigoTint,
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                        ),
+                        child: const Text(
+                          'main',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: ListView.builder(
+                    controller: _logScrollCtrl,
+                    padding: const EdgeInsets.all(16),
+                    itemCount: provider.terminalLogs.length,
+                    itemBuilder: (context, index) {
+                      final entry = provider.terminalLogs[index];
+                      final color = switch (entry.type) {
+                        TerminalLineType.command => AppColors.primary,
+                        TerminalLineType.success => AppColors.success,
+                        TerminalLineType.warning => AppColors.warning,
+                        TerminalLineType.error => AppColors.error,
+                        TerminalLineType.info => AppColors.textSecondary,
+                        TerminalLineType.output => AppColors.textPrimary,
+                      };
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: SelectableText(
+                          entry.text,
+                          style: AppTheme.mono(
+                            fontSize: 12.5,
+                            color: color,
+                            fontWeight: entry.type == TerminalLineType.command
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -498,6 +558,21 @@ class _SegmentedTab extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _WindowDot extends StatelessWidget {
+  const _WindowDot(this.color);
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 10,
+      height: 10,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }

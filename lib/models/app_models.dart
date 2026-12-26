@@ -55,12 +55,21 @@ class AuthUser {
 
 class AntigravityConfig {
   const AntigravityConfig({
-    this.isConnected = true,
-    this.endpointUrl = 'https://api.antigravity-hub.local/v2/agent',
+    this.isConnected = false,
+    this.endpointUrl = 'https://antigravity.google',
     this.apiKey = '',
-    this.sessionId = 'ag-session-v2-demo',
+    this.sessionId = 'ag-session-v2',
     this.activeModel = 'Antigravity Agent v2.0',
-    this.demoMode = true,
+    this.demoMode = false,
+    this.authMethod = 'browser_google',
+    this.connectedAccountEmail,
+    this.connectedAccountName,
+    this.grantedPermissions = const [
+      'Google Account Profile',
+      'Workspace & Chat Sync',
+      'Agent Task Execution',
+      'One-Click Dev Connectors',
+    ],
   });
 
   final bool isConnected;
@@ -69,11 +78,26 @@ class AntigravityConfig {
   final String sessionId;
   final String activeModel;
   final bool demoMode;
+  final String authMethod; // browser_google, api_key, sandbox
+  final String? connectedAccountEmail;
+  final String? connectedAccountName;
+  final List<String> grantedPermissions;
 
   bool get hasLiveEndpoint =>
+      authMethod == 'api_key' &&
       !demoMode &&
       endpointUrl.trim().startsWith('http') &&
       apiKey.trim().isNotEmpty;
+
+  String get connectionSummary {
+    if (!isConnected) return 'Not connected';
+    if (authMethod == 'browser_google' &&
+        (connectedAccountEmail?.isNotEmpty ?? false)) {
+      return connectedAccountEmail!;
+    }
+    if (hasLiveEndpoint) return 'Custom API connected';
+    return 'Browser session ready';
+  }
 
   AntigravityConfig copyWith({
     bool? isConnected,
@@ -82,6 +106,10 @@ class AntigravityConfig {
     String? sessionId,
     String? activeModel,
     bool? demoMode,
+    String? authMethod,
+    String? connectedAccountEmail,
+    String? connectedAccountName,
+    List<String>? grantedPermissions,
   }) {
     return AntigravityConfig(
       isConnected: isConnected ?? this.isConnected,
@@ -90,6 +118,11 @@ class AntigravityConfig {
       sessionId: sessionId ?? this.sessionId,
       activeModel: activeModel ?? this.activeModel,
       demoMode: demoMode ?? this.demoMode,
+      authMethod: authMethod ?? this.authMethod,
+      connectedAccountEmail:
+          connectedAccountEmail ?? this.connectedAccountEmail,
+      connectedAccountName: connectedAccountName ?? this.connectedAccountName,
+      grantedPermissions: grantedPermissions ?? this.grantedPermissions,
     );
   }
 
@@ -100,18 +133,33 @@ class AntigravityConfig {
     'sessionId': sessionId,
     'activeModel': activeModel,
     'demoMode': demoMode,
+    'authMethod': authMethod,
+    'connectedAccountEmail': connectedAccountEmail,
+    'connectedAccountName': connectedAccountName,
+    'grantedPermissions': grantedPermissions,
   };
 
   factory AntigravityConfig.fromJson(Map<String, dynamic> json) =>
       AntigravityConfig(
-        isConnected: json['isConnected'] as bool? ?? true,
+        isConnected: json['isConnected'] as bool? ?? false,
         endpointUrl:
-            json['endpointUrl'] as String? ??
-            'https://api.antigravity-hub.local/v2/agent',
+            json['endpointUrl'] as String? ?? 'https://antigravity.google',
         apiKey: json['apiKey'] as String? ?? '',
-        sessionId: json['sessionId'] as String? ?? 'ag-session-v2-demo',
+        sessionId: json['sessionId'] as String? ?? 'ag-session-v2',
         activeModel: json['activeModel'] as String? ?? 'Antigravity Agent v2.0',
-        demoMode: json['demoMode'] as bool? ?? true,
+        demoMode: json['demoMode'] as bool? ?? false,
+        authMethod: json['authMethod'] as String? ?? 'browser_google',
+        connectedAccountEmail: json['connectedAccountEmail'] as String?,
+        connectedAccountName: json['connectedAccountName'] as String?,
+        grantedPermissions: ((json['grantedPermissions'] as List?) ??
+                const [
+                  'Google Account Profile',
+                  'Workspace & Chat Sync',
+                  'Agent Task Execution',
+                  'One-Click Dev Connectors',
+                ])
+            .map((e) => e.toString())
+            .toList(),
       );
 }
 
@@ -388,6 +436,9 @@ class ConnectorItem {
     this.customType,
     this.endpointUrl,
     this.apiKey,
+    this.authUrl,
+    this.permissions = const [],
+    this.connectedAccount,
   });
 
   final String id;
@@ -399,6 +450,9 @@ class ConnectorItem {
   final CustomConnectorType? customType;
   final String? endpointUrl;
   final String? apiKey;
+  final String? authUrl;
+  final List<String> permissions;
+  final String? connectedAccount;
 
   String get categoryLabel {
     switch (category) {
@@ -423,6 +477,9 @@ class ConnectorItem {
     CustomConnectorType? customType,
     String? endpointUrl,
     String? apiKey,
+    String? authUrl,
+    List<String>? permissions,
+    String? connectedAccount,
   }) {
     return ConnectorItem(
       id: id ?? this.id,
@@ -434,6 +491,9 @@ class ConnectorItem {
       customType: customType ?? this.customType,
       endpointUrl: endpointUrl ?? this.endpointUrl,
       apiKey: apiKey ?? this.apiKey,
+      authUrl: authUrl ?? this.authUrl,
+      permissions: permissions ?? this.permissions,
+      connectedAccount: connectedAccount ?? this.connectedAccount,
     );
   }
 
@@ -447,6 +507,9 @@ class ConnectorItem {
     'customType': customType?.name,
     'endpointUrl': endpointUrl,
     'apiKey': apiKey,
+    'authUrl': authUrl,
+    'permissions': permissions,
+    'connectedAccount': connectedAccount,
   };
 
   factory ConnectorItem.fromJson(Map<String, dynamic> json) => ConnectorItem(
@@ -467,6 +530,11 @@ class ConnectorItem {
         : null,
     endpointUrl: json['endpointUrl'] as String?,
     apiKey: json['apiKey'] as String?,
+    authUrl: json['authUrl'] as String?,
+    permissions: ((json['permissions'] as List?) ?? const [])
+        .map((e) => e.toString())
+        .toList(),
+    connectedAccount: json['connectedAccount'] as String?,
   );
 }
 

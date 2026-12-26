@@ -6,7 +6,7 @@ import '../theme/app_theme.dart';
 import '../widgets/connect_engine_sheet.dart';
 import '../widgets/nexus_logo.dart';
 
-/// Screen 01: Auth & Onboarding matching the Nexus AI design sheet.
+/// Screen 01: Upgraded Auth & Onboarding with One-Click Browser Antigravity Connect.
 class AuthScreen extends StatelessWidget {
   const AuthScreen({super.key});
 
@@ -35,7 +35,7 @@ class AuthScreen extends StatelessWidget {
                 'Email Login',
                 style: TextStyle(
                   fontSize: 20,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -81,7 +81,7 @@ class AuthScreen extends StatelessWidget {
                 width: double.infinity,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: AppColors.primaryGradient,
+                    gradient: AppColors.buttonGradient,
                     borderRadius: BorderRadius.circular(AppRadii.control),
                     boxShadow: AppShadows.primaryGlow,
                   ),
@@ -126,21 +126,44 @@ class AuthScreen extends StatelessWidget {
       backgroundColor: AppColors.background,
       body: Stack(
         children: [
-          // Subtle decorative light gradient halo behind hero logo
+          // Soft pastel aurora background blooms
           Positioned(
-            top: -80,
-            left: -40,
-            right: -40,
-            height: 360,
+            top: -110,
+            left: -80,
+            child: Container(
+              width: 300,
+              height: 300,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.primary.withValues(alpha: 0.13),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 40,
+            right: -90,
+            child: Container(
+              width: 260,
+              height: 260,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.accentCyan.withValues(alpha: 0.14),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -100,
+            left: 20,
+            right: 20,
+            height: 240,
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: RadialGradient(
                     center: Alignment.center,
-                    radius: 0.75,
+                    radius: 0.85,
                     colors: [
-                      AppColors.primary.withValues(alpha: 0.12),
-                      AppColors.accentCyan.withValues(alpha: 0.08),
+                      AppColors.secondary.withValues(alpha: 0.12),
                       Colors.transparent,
                     ],
                   ),
@@ -148,111 +171,160 @@ class AuthScreen extends StatelessWidget {
               ),
             ),
           ),
+
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 20,
+                  horizontal: 22,
+                  vertical: 18,
                 ),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const SizedBox(height: 18),
-                      // Distinct Nexus AI rounded gradient 'N' logo
-                      const NexusLogo(
-                        size: 98,
-                        withContainer: true,
-                        withGlow: true,
+                      // Brand Eyebrow Pill
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface.withValues(alpha: 0.92),
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                          border: Border.all(color: AppColors.borderSoft),
+                          boxShadow: AppShadows.card,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: const BoxDecoration(
+                                color: AppColors.success,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 7),
+                            const Flexible(
+                              child: Text(
+                                'Powered by Antigravity AI Engine',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 26),
-                      const Text(
-                        'Nexus AI',
-                        style: TextStyle(
-                          fontSize: 34,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.9,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Your Unified Autonomous\nAgent Workspace',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 16,
-                          height: 1.4,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 34),
 
-                      // Auth Buttons
-                      _AuthProviderButton(
-                        label: 'Continue with Google',
-                        leading: _GoogleGlyph(),
-                        onTap: () => provider.signInWithProvider(
-                          provider: 'google',
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      _AuthProviderButton(
-                        label: 'Continue with GitHub',
-                        leading: const Icon(
-                          Icons.code_rounded,
-                          size: 20,
-                          color: AppColors.textPrimary,
-                        ),
-                        onTap: () => provider.signInWithProvider(
-                          provider: 'github',
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      _AuthProviderButton(
-                        label: 'Email Login',
-                        leading: const Icon(
-                          Icons.mail_outline_rounded,
-                          size: 20,
-                          color: AppColors.primary,
-                        ),
-                        onTap: () => _showEmailLoginDialog(context),
-                      ),
-
-                      const SizedBox(height: 28),
-
-                      // Dedicated "Connect Antigravity Engine" card
+                      // Hero Brand Card
                       Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
                         decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(AppRadii.card),
-                          border: Border.all(
-                            color: AppColors.primary.withValues(alpha: 0.22),
-                          ),
-                          boxShadow: AppShadows.card,
+                          gradient: AppColors.softCardTint,
+                          borderRadius: BorderRadius.circular(32),
+                          border: Border.all(color: Colors.white),
+                          boxShadow: AppShadows.floating,
+                        ),
+                        child: Column(
+                          children: [
+                            const NexusLogo(
+                              size: 90,
+                              withContainer: true,
+                              withGlow: true,
+                            ),
+                            const SizedBox(height: 20),
+                            const Text(
+                              'Nexus AI',
+                              style: TextStyle(
+                                fontSize: 34,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -1.0,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Your Smart Multi-Agent Workspace\nwith Voice, Terminal & 1-Click Apps',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                height: 1.45,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            const Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              alignment: WrapAlignment.center,
+                              children: [
+                                _FeaturePill(
+                                  icon: Icons.mic_rounded,
+                                  label: 'Hindi & EN Voice',
+                                ),
+                                _FeaturePill(
+                                  icon: Icons.terminal_rounded,
+                                  label: 'Code Terminal',
+                                ),
+                                _FeaturePill(
+                                  icon: Icons.bolt_rounded,
+                                  label: '1-Click Connect',
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 22),
+
+                      // Primary Hero CTA: One-Click Browser Sign-In to Antigravity
+                      Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          gradient: AppColors.buttonGradient,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: AppShadows.primaryGlow,
                         ),
                         child: Material(
                           color: Colors.transparent,
                           child: InkWell(
-                            borderRadius: BorderRadius.circular(AppRadii.card),
-                            onTap: () => showConnectEngineSheet(context),
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: () => showConnectEngineSheet(
+                              context,
+                              signInIfLoggedOut: true,
+                            ),
                             child: Padding(
-                              padding: const EdgeInsets.all(18),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 16,
+                              ),
                               child: Row(
                                 children: [
                                   Container(
-                                    width: 46,
-                                    height: 46,
+                                    width: 38,
+                                    height: 38,
                                     decoration: BoxDecoration(
-                                      color: AppColors.surfaceIndigoTint,
-                                      borderRadius: BorderRadius.circular(14),
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
-                                    child: const Icon(
-                                      Icons.electrical_services_rounded,
-                                      color: AppColors.primary,
-                                      size: 24,
+                                    alignment: Alignment.center,
+                                    child: const Text(
+                                      'G',
+                                      style: TextStyle(
+                                        fontSize: 19,
+                                        fontWeight: FontWeight.w800,
+                                        color: Color(0xFF4285F4),
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 14),
@@ -260,47 +332,31 @@ class AuthScreen extends StatelessWidget {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Row(
-                                          children: [
-                                            const Flexible(
-                                              child: Text(
-                                                'Connect Antigravity Engine',
-                                                style: TextStyle(
-                                                  fontSize: 15,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: AppColors.textPrimary,
-                                                ),
-                                              ),
-                                            ),
-                                            const SizedBox(width: 6),
-                                            Container(
-                                              width: 8,
-                                              height: 8,
-                                              decoration: BoxDecoration(
-                                                color: cfg.isConnected
-                                                    ? AppColors.success
-                                                    : AppColors.warning,
-                                                shape: BoxShape.circle,
-                                              ),
-                                            ),
-                                          ],
+                                        const Text(
+                                          'Connect Antigravity Engine',
+                                          style: TextStyle(
+                                            fontSize: 15.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: Colors.white,
+                                          ),
                                         ),
-                                        const SizedBox(height: 3),
                                         Text(
-                                          cfg.demoMode
-                                              ? 'Use Antigravity AI agent inside your Nexus account (Sandbox Ready)'
-                                              : 'Live endpoint configured: ${cfg.activeModel}',
-                                          style: const TextStyle(
-                                            fontSize: 12.5,
-                                            color: AppColors.textSecondary,
+                                          cfg.isConnected
+                                              ? 'Connected: ${cfg.connectionSummary}'
+                                              : 'Sign in with Google via Browser (No API key)',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Colors.white.withValues(alpha: 0.9),
                                           ),
                                         ),
                                       ],
                                     ),
                                   ),
                                   const Icon(
-                                    Icons.chevron_right_rounded,
-                                    color: AppColors.textMuted,
+                                    Icons.arrow_forward_rounded,
+                                    color: Colors.white,
                                   ),
                                 ],
                               ),
@@ -308,13 +364,76 @@ class AuthScreen extends StatelessWidget {
                           ),
                         ),
                       ),
+
                       const SizedBox(height: 18),
-                      Text(
-                        'Powered by Antigravity AI Engine • Strictly Light Theme',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: AppColors.textMuted.withValues(alpha: 0.9),
-                        ),
+
+                      // Clean divider label
+                      const Row(
+                        children: [
+                          Expanded(child: Divider()),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              'or quick sign in',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          ),
+                          Expanded(child: Divider()),
+                        ],
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      // Compact 3-button quick sign-in row
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _QuickAuthTile(
+                              label: 'Google',
+                              icon: const Text(
+                                'G',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF4285F4),
+                                ),
+                              ),
+                              onTap: () => provider.signInWithProvider(
+                                provider: 'google',
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _QuickAuthTile(
+                              label: 'GitHub',
+                              icon: const Icon(
+                                Icons.code_rounded,
+                                size: 20,
+                                color: AppColors.textPrimary,
+                              ),
+                              onTap: () => provider.signInWithProvider(
+                                provider: 'github',
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _QuickAuthTile(
+                              label: 'Email',
+                              icon: const Icon(
+                                Icons.mail_outline_rounded,
+                                size: 20,
+                                color: AppColors.primary,
+                              ),
+                              onTap: () => _showEmailLoginDialog(context),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -328,74 +447,82 @@ class AuthScreen extends StatelessWidget {
   }
 }
 
-class _AuthProviderButton extends StatelessWidget {
-  const _AuthProviderButton({
+class _FeaturePill extends StatelessWidget {
+  const _FeaturePill({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+        border: Border.all(color: AppColors.borderSoft),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13.5, color: AppColors.primary),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickAuthTile extends StatelessWidget {
+  const _QuickAuthTile({
     required this.label,
-    required this.leading,
+    required this.icon,
     required this.onTap,
   });
 
   final String label;
-  final Widget leading;
+  final Widget icon;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.control),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderSoft),
         boxShadow: AppShadows.card,
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadii.control),
+          borderRadius: BorderRadius.circular(18),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: Column(
               children: [
-                leading,
-                const SizedBox(width: 12),
+                SizedBox(height: 22, child: Center(child: icon)),
+                const SizedBox(height: 6),
                 Text(
                   label,
                   style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
                   ),
                 ),
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _GoogleGlyph extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 22,
-      height: 22,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        color: Colors.white,
-      ),
-      alignment: Alignment.center,
-      child: const Text(
-        'G',
-        style: TextStyle(
-          fontSize: 13.5,
-          fontWeight: FontWeight.w800,
-          color: Color(0xFF4285F4),
         ),
       ),
     );

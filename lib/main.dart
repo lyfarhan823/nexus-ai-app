@@ -51,12 +51,12 @@ class _RootGate extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              NexusLogo(size: 76, withGlow: true),
+              NexusLogo(size: 80, withGlow: true),
               SizedBox(height: 18),
               Text(
                 'Nexus AI',
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: 24,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
                 ),
@@ -116,12 +116,121 @@ class _MainShellState extends State<_MainShell> {
           ChatWorkspaceScreen(
             onOpenDrawer: _openDrawer,
             onOpenTerminal: () => _navigate(1),
+            onOpenConnectors: () => _navigate(2),
           ),
           TerminalScreen(onOpenDrawer: _openDrawer),
           ConnectorsScreen(onOpenDrawer: _openDrawer),
           MemoriesVoiceScreen(onOpenDrawer: _openDrawer),
           AccountSettingsScreen(onOpenDrawer: _openDrawer),
         ],
+      ),
+      bottomNavigationBar: _LightBottomNav(
+        selectedIndex: index,
+        onSelect: _navigate,
+      ),
+    );
+  }
+}
+
+class _LightBottomNav extends StatelessWidget {
+  const _LightBottomNav({
+    required this.selectedIndex,
+    required this.onSelect,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
+
+  static const List<({IconData icon, IconData activeIcon, String label})>
+      _items = [
+    (
+      icon: Icons.chat_bubble_outline_rounded,
+      activeIcon: Icons.chat_bubble_rounded,
+      label: 'Chat',
+    ),
+    (
+      icon: Icons.terminal_rounded,
+      activeIcon: Icons.terminal_rounded,
+      label: 'Terminal',
+    ),
+    (
+      icon: Icons.hub_outlined,
+      activeIcon: Icons.hub_rounded,
+      label: 'Apps',
+    ),
+    (
+      icon: Icons.psychology_outlined,
+      activeIcon: Icons.psychology_rounded,
+      label: 'Memory',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: const Border(top: BorderSide(color: AppColors.borderSoft)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+            blurRadius: 16,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: Row(
+            children: List.generate(_items.length, (i) {
+              final item = _items[i];
+              final active = selectedIndex == i;
+              return Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => onSelect(i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.symmetric(vertical: 7),
+                    decoration: BoxDecoration(
+                      color: active
+                          ? AppColors.surfaceIndigoTint
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          active ? item.activeIcon : item.icon,
+                          size: 21,
+                          color: active
+                              ? AppColors.primary
+                              : AppColors.textMuted,
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          item.label,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: active
+                                ? FontWeight.w800
+                                : FontWeight.w600,
+                            color: active
+                                ? AppColors.primary
+                                : AppColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
       ),
     );
   }

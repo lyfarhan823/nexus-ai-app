@@ -5,20 +5,24 @@ import 'package:provider/provider.dart';
 import '../models/app_models.dart';
 import '../state/nexus_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/connect_engine_sheet.dart';
+import '../widgets/formatted_text.dart';
 import '../widgets/nexus_logo.dart';
 import '../widgets/tts_player_bar.dart';
 import '../widgets/voice_waveform.dart';
 
-/// Screen 02: Main AI Chat & Agent Workspace matching the Nexus AI design sheet.
+/// Screen 02: Upgraded Main AI Chat & Agent Workspace.
 class ChatWorkspaceScreen extends StatefulWidget {
   const ChatWorkspaceScreen({
     super.key,
     required this.onOpenDrawer,
     required this.onOpenTerminal,
+    required this.onOpenConnectors,
   });
 
   final VoidCallback onOpenDrawer;
   final VoidCallback onOpenTerminal;
+  final VoidCallback onOpenConnectors;
 
   @override
   State<ChatWorkspaceScreen> createState() => _ChatWorkspaceScreenState();
@@ -48,11 +52,11 @@ class _ChatWorkspaceScreenState extends State<ChatWorkspaceScreen> {
     });
   }
 
-  Future<void> _send() async {
+  Future<void> _send([String? overrideText]) async {
     final provider = context.read<NexusProvider>();
-    final text = _inputCtrl.text;
+    final text = overrideText ?? _inputCtrl.text;
     if (text.trim().isEmpty && provider.pendingAttachments.isEmpty) return;
-    _inputCtrl.clear();
+    if (overrideText == null) _inputCtrl.clear();
     setState(() => _showAttachMenu = false);
     await provider.sendMessage(text);
     _scrollToBottom();
@@ -128,7 +132,7 @@ class _ChatWorkspaceScreenState extends State<ChatWorkspaceScreen> {
                 'Switch Agent / Model',
                 style: TextStyle(
                   fontSize: 18,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -153,7 +157,9 @@ class _ChatWorkspaceScreenState extends State<ChatWorkspaceScreen> {
                     child: ListTile(
                       leading: Icon(
                         Icons.auto_awesome_rounded,
-                        color: active ? AppColors.primary : AppColors.textSecondary,
+                        color: active
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
                       ),
                       title: Text(
                         model,
@@ -187,6 +193,7 @@ class _ChatWorkspaceScreenState extends State<ChatWorkspaceScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<NexusProvider>();
     final conversation = provider.activeConversation;
+    final cfg = provider.antigravityConfig;
     final hasText =
         _inputCtrl.text.trim().isNotEmpty || provider.pendingAttachments.isNotEmpty;
 
@@ -210,66 +217,40 @@ class _ChatWorkspaceScreenState extends State<ChatWorkspaceScreen> {
         title: InkWell(
           borderRadius: BorderRadius.circular(AppRadii.pill),
           onTap: () => _openModelPicker(context, provider),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            child: Column(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.background,
+              borderRadius: BorderRadius.circular(AppRadii.pill),
+              border: Border.all(color: AppColors.borderSoft),
+            ),
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceIndigoTint,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(
-                        Icons.smart_toy_rounded,
-                        size: 14,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        provider.antigravityConfig.activeModel,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    const Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      size: 18,
-                      color: AppColors.textSecondary,
-                    ),
-                  ],
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: cfg.isConnected ? AppColors.success : AppColors.warning,
+                    shape: BoxShape.circle,
+                  ),
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        color: AppColors.success,
-                        shape: BoxShape.circle,
-                      ),
+                const SizedBox(width: 7),
+                Flexible(
+                  child: Text(
+                    cfg.activeModel,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
                     ),
-                    const SizedBox(width: 4),
-                    const Text(
-                      'Active',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.success,
-                      ),
-                    ),
-                  ],
+                  ),
+                ),
+                const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 18,
+                  color: AppColors.textSecondary,
                 ),
               ],
             ),
@@ -280,16 +261,15 @@ class _ChatWorkspaceScreenState extends State<ChatWorkspaceScreen> {
             icon: Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: AppColors.surfaceSubtle,
+                color: AppColors.surfaceIndigoTint,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.borderSoft),
               ),
               child: const Text(
                 '>_',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+                  color: AppColors.primary,
                   height: 1,
                 ),
               ),
@@ -304,23 +284,112 @@ class _ChatWorkspaceScreenState extends State<ChatWorkspaceScreen> {
         children: [
           Column(
             children: [
+              // Subtle banner prompting 1-click Antigravity connect if not connected yet
+              if (!cfg.isConnected)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: AppColors.softCardTint,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.2),
+                      ),
+                      boxShadow: AppShadows.card,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceIndigoTint,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.open_in_browser_rounded,
+                            size: 18,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        const Expanded(
+                          child: Text(
+                            'Connect Google Antigravity in 1 click',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => showConnectEngineSheet(context),
+                          child: const Text(
+                            'Connect',
+                            style: TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
               // Chat Message Feed
               Expanded(
-                child: ListView.builder(
+                child: ListView(
                   controller: _scrollCtrl,
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                  itemCount: conversation.messages.length,
-                  itemBuilder: (context, index) {
-                    final msg = conversation.messages[index];
-                    return _MessageItem(
-                      message: msg,
-                      onViewTerminal: widget.onOpenTerminal,
-                    );
-                  },
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                  children: [
+                    // Quick Starter Action Chips for instant clarity
+                    SizedBox(
+                      height: 36,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          _QuickPromptChip(
+                            icon: Icons.rocket_launch_rounded,
+                            label: 'Check Build APK',
+                            onTap: () => _send('Check my Android APK build status'),
+                          ),
+                          const SizedBox(width: 8),
+                          _QuickPromptChip(
+                            icon: Icons.volume_up_rounded,
+                            label: 'Speak in Hindi',
+                            onTap: () => _send('Mujhe Hindi me apna intro batao'),
+                          ),
+                          const SizedBox(width: 8),
+                          _QuickPromptChip(
+                            icon: Icons.hub_rounded,
+                            label: 'Connect Apps',
+                            onTap: widget.onOpenConnectors,
+                          ),
+                          const SizedBox(width: 8),
+                          _QuickPromptChip(
+                            icon: Icons.terminal_rounded,
+                            label: 'Open Terminal',
+                            onTap: widget.onOpenTerminal,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    ...conversation.messages.map(
+                      (msg) => _MessageItem(
+                        message: msg,
+                        onViewTerminal: widget.onOpenTerminal,
+                      ),
+                    ),
+                  ],
                 ),
               ),
 
-              // Live Voice Command Waveform Banner when listening
+              // Live Voice Command Banner
               ListenableBuilder(
                 listenable: provider.stt,
                 builder: (context, _) {
@@ -428,160 +497,152 @@ class _ChatWorkspaceScreenState extends State<ChatWorkspaceScreen> {
                   ),
                 ),
 
-              // Floating Input Bar
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 6,
+              // Floating Input Bar (positioned above Bottom Nav Bar)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.12),
                     ),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(color: AppColors.borderSoft),
-                      boxShadow: AppShadows.floating,
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        // '+' Attachment Toggle Button
+                    boxShadow: AppShadows.floating,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      InkWell(
+                        borderRadius: BorderRadius.circular(22),
+                        onTap: () => setState(
+                          () => _showAttachMenu = !_showAttachMenu,
+                        ),
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: _showAttachMenu
+                                ? AppColors.surfaceIndigoTint
+                                : AppColors.surfaceSubtle,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            _showAttachMenu
+                                ? Icons.close_rounded
+                                : Icons.add_rounded,
+                            color: _showAttachMenu
+                                ? AppColors.primary
+                                : AppColors.textPrimary,
+                            size: 22,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: _inputCtrl,
+                          minLines: 1,
+                          maxLines: 4,
+                          onChanged: (_) => setState(() {}),
+                          onSubmitted: (_) => _send(),
+                          textInputAction: TextInputAction.send,
+                          decoration: const InputDecoration(
+                            hintText: 'Ask Antigravity or run a command...',
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            filled: false,
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 10,
+                            ),
+                          ),
+                        ),
+                      ),
+                      ListenableBuilder(
+                        listenable: provider.stt,
+                        builder: (context, _) {
+                          final listening = provider.stt.isListening;
+                          return InkWell(
+                            borderRadius: BorderRadius.circular(22),
+                            onTap: _toggleMic,
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                gradient: listening
+                                    ? const LinearGradient(
+                                        colors: [
+                                          Color(0xFFEF4444),
+                                          Color(0xFFF97316),
+                                        ],
+                                      )
+                                    : AppColors.primaryGradient,
+                                shape: BoxShape.circle,
+                                boxShadow: AppShadows.primaryGlow,
+                              ),
+                              child: Icon(
+                                listening
+                                    ? Icons.stop_rounded
+                                    : Icons.mic_rounded,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      if (hasText) ...[
+                        const SizedBox(width: 6),
                         InkWell(
                           borderRadius: BorderRadius.circular(22),
-                          onTap: () => setState(
-                            () => _showAttachMenu = !_showAttachMenu,
-                          ),
+                          onTap: provider.isSending ? null : () => _send(),
                           child: Container(
                             width: 40,
                             height: 40,
-                            decoration: BoxDecoration(
-                              color: _showAttachMenu
-                                  ? AppColors.surfaceIndigoTint
-                                  : AppColors.surfaceSubtle,
+                            decoration: const BoxDecoration(
+                              color: AppColors.textPrimary,
                               shape: BoxShape.circle,
                             ),
-                            child: Icon(
-                              _showAttachMenu
-                                  ? Icons.close_rounded
-                                  : Icons.add_rounded,
-                              color: _showAttachMenu
-                                  ? AppColors.primary
-                                  : AppColors.textPrimary,
-                              size: 22,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-
-                        // Text Input Field
-                        Expanded(
-                          child: TextField(
-                            controller: _inputCtrl,
-                            minLines: 1,
-                            maxLines: 4,
-                            onChanged: (_) => setState(() {}),
-                            onSubmitted: (_) => _send(),
-                            textInputAction: TextInputAction.send,
-                            decoration: const InputDecoration(
-                              hintText: 'Ask Antigravity or run a command...',
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              filled: false,
-                              contentPadding: EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 10,
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        // Voice Command Mic Button
-                        ListenableBuilder(
-                          listenable: provider.stt,
-                          builder: (context, _) {
-                            final listening = provider.stt.isListening;
-                            return InkWell(
-                              borderRadius: BorderRadius.circular(22),
-                              onTap: _toggleMic,
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  gradient: listening
-                                      ? const LinearGradient(
-                                          colors: [
-                                            Color(0xFFEF4444),
-                                            Color(0xFFF97316),
-                                          ],
-                                        )
-                                      : AppColors.primaryGradient,
-                                  shape: BoxShape.circle,
-                                  boxShadow: AppShadows.primaryGlow,
-                                ),
-                                child: Icon(
-                                  listening
-                                      ? Icons.stop_rounded
-                                      : Icons.mic_rounded,
-                                  color: Colors.white,
-                                  size: 20,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-
-                        // Send Button
-                        if (hasText) ...[
-                          const SizedBox(width: 6),
-                          InkWell(
-                            borderRadius: BorderRadius.circular(22),
-                            onTap: provider.isSending ? null : _send,
-                            child: Container(
-                              width: 40,
-                              height: 40,
-                              decoration: const BoxDecoration(
-                                color: AppColors.textPrimary,
-                                shape: BoxShape.circle,
-                              ),
-                              child: provider.isSending
-                                  ? const Padding(
-                                      padding: EdgeInsets.all(11),
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : const Icon(
-                                      Icons.arrow_upward_rounded,
+                            child: provider.isSending
+                                ? const Padding(
+                                    padding: EdgeInsets.all(11),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
                                       color: Colors.white,
-                                      size: 20,
                                     ),
-                            ),
+                                  )
+                                : const Icon(
+                                    Icons.arrow_upward_rounded,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
                           ),
-                        ],
+                        ),
                       ],
-                    ),
+                    ],
                   ),
                 ),
               ),
             ],
           ),
 
-          // Anchored Attachment Popover Menu matching Screen 02 design sheet
+          // Anchored Attachment Popover Menu
           if (_showAttachMenu)
             Positioned(
               left: 16,
-              bottom: 84,
+              bottom: 74,
               child: Container(
-                width: 210,
+                width: 215,
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(22),
                   border: Border.all(color: AppColors.borderSoft),
                   boxShadow: AppShadows.floating,
                 ),
@@ -613,6 +674,52 @@ class _ChatWorkspaceScreenState extends State<ChatWorkspaceScreen> {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _QuickPromptChip extends StatelessWidget {
+  const _QuickPromptChip({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadii.pill),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadii.pill),
+            border: Border.all(color: AppColors.borderSoft),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 15, color: AppColors.primary),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -670,7 +777,7 @@ class _MessageItem extends StatelessWidget {
 
     if (isUser) {
       return Padding(
-        padding: const EdgeInsets.only(bottom: 16, left: 44),
+        padding: const EdgeInsets.only(bottom: 16, left: 48),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -684,9 +791,7 @@ class _MessageItem extends StatelessWidget {
                   bottomLeft: Radius.circular(22),
                   bottomRight: Radius.circular(6),
                 ),
-                border: Border.all(
-                  color: AppColors.primary.withValues(alpha: 0.14),
-                ),
+                boxShadow: AppShadows.primaryGlow,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -703,7 +808,7 @@ class _MessageItem extends StatelessWidget {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.surface,
+                                color: Colors.white.withValues(alpha: 0.22),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Row(
@@ -718,7 +823,7 @@ class _MessageItem extends StatelessWidget {
                                       AttachmentKind.code => Icons.code_rounded,
                                     },
                                     size: 13,
-                                    color: AppColors.primary,
+                                    color: Colors.white,
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
@@ -726,6 +831,7 @@ class _MessageItem extends StatelessWidget {
                                     style: const TextStyle(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w600,
+                                      color: Colors.white,
                                     ),
                                   ),
                                 ],
@@ -741,7 +847,8 @@ class _MessageItem extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 14.5,
                       height: 1.45,
-                      color: AppColors.textPrimary,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
@@ -757,15 +864,14 @@ class _MessageItem extends StatelessWidget {
       );
     }
 
-    // Assistant message with Nexus avatar, optional live agent card, Copy & TTS Read-Aloud bar
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18, right: 16),
+      padding: const EdgeInsets.only(bottom: 18, right: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 4),
-            child: NexusLogo(size: 30, withContainer: true),
+            child: NexusLogo(size: 32, withContainer: true),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -790,20 +896,15 @@ class _MessageItem extends StatelessWidget {
                         bottomLeft: Radius.circular(24),
                         bottomRight: Radius.circular(24),
                       ),
-                      border: Border.all(color: AppColors.borderSoft),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.1),
+                      ),
                       boxShadow: AppShadows.card,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          message.content.replaceAll('**', ''),
-                          style: const TextStyle(
-                            fontSize: 14.5,
-                            height: 1.5,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
+                        FormattedMessageText(text: message.content),
                         TtsPlayerBar(
                           messageId: message.id,
                           text: message.content,
@@ -846,12 +947,16 @@ class _AgentExecutionCard extends StatelessWidget {
             : AppColors.success;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.surfaceLavenderTint,
+        gradient: const LinearGradient(
+          colors: [Color(0xFFF5F3FF), Color(0xFFEEF2FF)],
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        ),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.16),
+          color: AppColors.primary.withValues(alpha: 0.18),
         ),
       ),
       child: Row(

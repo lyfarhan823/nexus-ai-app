@@ -29,10 +29,16 @@ class AppColors {
   static const Color errorTint = Color(0xFFFEF2F2);
 
   static const Color border = Color(0xFFE2E8F0);
-  static const Color borderSoft = Color(0xFFEDF2F7);
+  static const Color borderSoft = Color(0xFFEEF2F6);
 
   static const LinearGradient primaryGradient = LinearGradient(
-    colors: [primary, secondary],
+    colors: [Color(0xFF5B5FF6), Color(0xFF8B5CF6)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient heroGradient = LinearGradient(
+    colors: [Color(0xFF6366F1), Color(0xFF8B5CF6), Color(0xFF38BDF8)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -44,13 +50,25 @@ class AppColors {
   );
 
   static const LinearGradient buttonGradient = LinearGradient(
-    colors: [Color(0xFF7C69EF), Color(0xFF6366F1), Color(0xFF56C2C9)],
+    colors: [Color(0xFF6366F1), Color(0xFF7C3AED), Color(0xFF0EA5E9)],
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
   );
 
   static const LinearGradient userBubbleGradient = LinearGradient(
-    colors: [Color(0xFFEEF2FF), Color(0xFFE8EDFF)],
+    colors: [Color(0xFF6366F1), Color(0xFF7C5FF6)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient softCardTint = LinearGradient(
+    colors: [Color(0xFFFFFFFF), Color(0xFFF5F3FF)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient softAuroraBg = LinearGradient(
+    colors: [Color(0xFFEEF2FF), Color(0xFFF8FAFC), Color(0xFFF5F3FF)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -69,35 +87,35 @@ class AppShadows {
 
   static List<BoxShadow> card = [
     BoxShadow(
-      color: const Color(0xFF0F172A).withValues(alpha: 0.04),
-      blurRadius: 20,
+      color: const Color(0xFF0F172A).withValues(alpha: 0.045),
+      blurRadius: 22,
       offset: const Offset(0, 8),
     ),
     BoxShadow(
-      color: const Color(0xFF6366F1).withValues(alpha: 0.03),
-      blurRadius: 6,
+      color: const Color(0xFF6366F1).withValues(alpha: 0.04),
+      blurRadius: 8,
       offset: const Offset(0, 2),
     ),
   ];
 
   static List<BoxShadow> floating = [
     BoxShadow(
-      color: const Color(0xFF0F172A).withValues(alpha: 0.08),
-      blurRadius: 28,
-      offset: const Offset(0, 10),
+      color: const Color(0xFF0F172A).withValues(alpha: 0.09),
+      blurRadius: 30,
+      offset: const Offset(0, 12),
     ),
     BoxShadow(
-      color: const Color(0xFF6366F1).withValues(alpha: 0.08),
-      blurRadius: 12,
+      color: const Color(0xFF6366F1).withValues(alpha: 0.10),
+      blurRadius: 14,
       offset: const Offset(0, 4),
     ),
   ];
 
   static List<BoxShadow> primaryGlow = [
     BoxShadow(
-      color: AppColors.primary.withValues(alpha: 0.28),
-      blurRadius: 16,
-      offset: const Offset(0, 6),
+      color: AppColors.primary.withValues(alpha: 0.30),
+      blurRadius: 18,
+      offset: const Offset(0, 8),
     ),
   ];
 }

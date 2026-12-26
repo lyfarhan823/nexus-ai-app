@@ -173,12 +173,67 @@ class NexusProvider extends ChangeNotifier {
   }
 
   // ---- Antigravity Engine ----
+  Future<void> connectAntigravityWithBrowser({
+    required String email,
+    required String displayName,
+    required List<String> grantedPermissions,
+    bool alsoSignInUser = false,
+  }) async {
+    final cleanEmail = email.trim().isEmpty ? 'user@gmail.com' : email.trim();
+    final cleanName = displayName.trim().isEmpty
+        ? cleanEmail.split('@').first
+        : displayName.trim();
+
+    _antigravityConfig = _antigravityConfig.copyWith(
+      isConnected: true,
+      demoMode: false,
+      authMethod: 'browser_google',
+      connectedAccountEmail: cleanEmail,
+      connectedAccountName: cleanName,
+      grantedPermissions: grantedPermissions,
+      sessionId: 'ag-google-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    await _storage.saveAntigravityConfig(_antigravityConfig);
+
+    if (alsoSignInUser || _user == null) {
+      _user = AuthUser(
+        id: _uuid.v4(),
+        name: cleanName,
+        email: cleanEmail,
+        provider: 'google',
+      );
+      await _storage.saveUser(_user);
+    }
+
+    _terminalLogs.add(
+      TerminalEntry(
+        text: '✓ Antigravity connected via Google Browser Sign-In ($cleanEmail)',
+        type: TerminalLineType.success,
+        timestamp: DateTime.now(),
+      ),
+    );
+    notifyListeners();
+  }
+
+  Future<void> disconnectAntigravity() async {
+    _antigravityConfig = _antigravityConfig.copyWith(
+      isConnected: false,
+      connectedAccountEmail: '',
+      connectedAccountName: '',
+    );
+    await _storage.saveAntigravityConfig(_antigravityConfig);
+    notifyListeners();
+  }
+
   Future<({bool ok, String message})> saveAntigravityConfig(
     AntigravityConfig config,
   ) async {
     final result = await _antigravity.testConnection(config);
     if (result.ok) {
-      _antigravityConfig = config.copyWith(isConnected: true);
+      _antigravityConfig = config.copyWith(
+        isConnected: true,
+        authMethod: config.demoMode ? 'sandbox' : 'api_key',
+      );
       await _storage.saveAntigravityConfig(_antigravityConfig);
       if (config.apiKey.trim().isNotEmpty) {
         await _storage.saveApiKey('antigravity_api_key', config.apiKey);
@@ -432,6 +487,40 @@ class NexusProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setConnectorConnected({
+    required String id,
+    required bool connected,
+    String? accountLabel,
+  }) async {
+    ConnectorItem? target;
+    _connectors = _connectors.map((c) {
+      if (c.id == id) {
+        final updated = c.copyWith(
+          connected: connected,
+          connectedAccount: connected
+              ? (accountLabel ?? _user?.email ?? c.connectedAccount ?? 'Linked Account')
+              : '',
+        );
+        target = updated;
+        return updated;
+      }
+      return c;
+    }).toList();
+    await _storage.saveConnectors(_connectors);
+    if (target != null) {
+      _terminalLogs.add(
+        TerminalEntry(
+          text: connected
+              ? '✓ Connected ${target!.name} with ${target!.permissions.length} permissions'
+              : '! Disconnected ${target!.name}',
+          type: connected ? TerminalLineType.success : TerminalLineType.warning,
+          timestamp: DateTime.now(),
+        ),
+      );
+    }
+    notifyListeners();
+  }
+
   Future<void> addCustomConnector({
     required String name,
     required String description,
@@ -600,30 +689,56 @@ class NexusProvider extends ChangeNotifier {
     ConnectorItem(
       id: 'github',
       name: 'GitHub',
-      description: 'Repository sync & CI builds',
+      description: 'Repositories, pushes & APK CI builds',
       category: ConnectorCategory.code,
       connected: true,
+      connectedAccount: 'lyfarhan823',
+      authUrl: 'https://github.com/login',
+      permissions: [
+        'View and sync repositories',
+        'Push code commits & branches',
+        'Trigger GitHub Actions APK builds',
+      ],
     ),
     ConnectorItem(
       id: 'vercel',
       name: 'Vercel',
-      description: 'Live web deployment',
+      description: 'Instant web previews & production deploys',
       category: ConnectorCategory.deploy,
       connected: true,
+      connectedAccount: 'farhan@nexusai.app',
+      authUrl: 'https://vercel.com/login',
+      permissions: [
+        'Create preview & production deploys',
+        'Read live URLs & build status',
+        'Sync project environment settings',
+      ],
     ),
     ConnectorItem(
       id: 'render',
       name: 'Render',
-      description: 'Cloud workers & APIs',
+      description: 'Cloud workers, APIs & background bots',
       category: ConnectorCategory.deploy,
       connected: false,
+      authUrl: 'https://dashboard.render.com/login',
+      permissions: [
+        'List web services & workers',
+        'Trigger manual & auto deploys',
+        'Inspect runtime build logs',
+      ],
     ),
     ConnectorItem(
       id: 'heroku',
       name: 'Heroku',
-      description: 'Managed dyno hosting',
+      description: 'Managed dyno hosting & add-ons',
       category: ConnectorCategory.database,
       connected: false,
+      authUrl: 'https://id.heroku.com/login',
+      permissions: [
+        'View apps & dyno status',
+        'Manage releases & config vars',
+        'Read application log streams',
+      ],
     ),
   ];
 

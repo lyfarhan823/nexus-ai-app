@@ -139,7 +139,7 @@ class AccountSettingsScreen extends StatelessWidget {
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 subtitle: Text(
-                  '${cfg.activeModel} • ${cfg.demoMode ? 'Sandbox Mode' : 'Live API'}',
+                  '${cfg.activeModel} • ${cfg.connectionSummary}',
                   style: const TextStyle(fontSize: 12.5),
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),
